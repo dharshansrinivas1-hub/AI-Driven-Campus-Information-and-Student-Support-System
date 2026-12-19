@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}About - EduSphere AI{% endblock %}
+{% block page_header %}About EduSphere AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center py-5">
+    <div class="col-lg-9">
+        <div class="card shadow border-0 rounded-4 p-4 p-md-5">
+            <div class="card-body">
+                <h1 class="display-6 fw-bold font-heading text-primary mb-3">AI-Driven Campus Information & Student Support System</h1>
+                <p class="lead text-muted mb-4">
+                    EduSphere AI is a state-of-the-art academic information portal and intelligent student support system. It leverages advanced Natural Language Processing (NLP) and Retrieval-Augmented Generation (RAG) to provide real-time campus assistance.
+                </p>
+                
+                <hr class="my-4 border-light-subtle">
+                
+                <h3 class="font-heading fw-bold mb-3"><i class="bi bi-cpu text-primary me-2"></i> Artificial Intelligence Architecture</h3>
+                <p class="mb-4">
+                    The platform's core is powered by a RAG pipeline that extracts content from uploaded university notices, hostels, calendars, regulations, syllabus flyers, and fee schedules. 
+                </p>
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 shadow-xs h-100">
+                            <h6 class="fw-bold text-dark"><i class="bi bi-search text-primary me-1.5"></i> Semantic Vector Search</h6>
+                            <p class="text-muted small mb-0">Uses <code>sentence-transformers/all-MiniLM-L6-v2</code> to convert document chunks into high-dimensional vector embeddings, stored locally inside a persistent ChromaDB database.</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 shadow-xs h-100">
+                            <h6 class="fw-bold text-dark"><i class="bi bi-robot text-primary me-1.5"></i> Generative AI Responses</h6>
+                            <p class="text-muted small mb-0">Integrates with Google Gemini API (<code>gemini-1.5-flash</code>) to synthesize natural, context-aware answers. Automatically falls back to localized RAG compilation if the API key is not configured.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 class="font-heading fw-bold mb-3"><i class="bi bi-stack text-primary me-2"></i> Technology Stack</h3>
+                <ul class="list-group list-group-flush mb-4 small">
+                    <li class="list-group-item px-0"><strong class="text-dark">Frontend:</strong> HTML5, CSS3, Vanilla ES6 JavaScript, Bootstrap 5, Marked.js (Markdown parsing).</li>
+                    <li class="list-group-item px-0"><strong class="text-dark">Backend:</strong> Python 3.12+, Flask (Connection pooled web framework).</li>
+                    <li class="list-group-item px-0"><strong class="text-dark">Database:</strong> MySQL (Relational storage with full schema controls).</li>
+                    <li class="list-group-item px-0"><strong class="text-dark">File Parsing:</strong> PyPDF2, pdfplumber, python-docx.</li>
+                </ul>
+                
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('index') }}" class="btn btn-primary px-4 py-2 rounded-pill fw-semibold"><i class="bi bi-arrow-left me-2"></i> Back to Homepage</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

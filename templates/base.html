@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI-Driven Campus Information & Student Support{% endblock %}</title>
+    
+    <!-- Google Fonts: Inter and Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- App Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-header">
+                <div class="logo-wrapper">
+                    <i class="bi bi-cpu-fill logo-icon"></i>
+                    <div>
+                        <h1 class="logo-title">EduSphere AI</h1>
+                        <span class="logo-subtitle">Campus Support</span>
+                    </div>
+                </div>
+                <button class="btn-close-sidebar d-md-none" onclick="toggleSidebar()">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                {% if session.get('user_id') %}
+                    {% if session.get('role') == 'admin' %}
+                        <!-- Admin Navigation links -->
+                        <div class="nav-section-title">Admin Dashboard</div>
+                        <a href="{{ url_for('admin.dashboard') }}" class="nav-item {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                            <i class="bi bi-speedometer2"></i> Overview
+                        </a>
+                        <a href="{{ url_for('admin.users') }}" class="nav-item {% if request.endpoint == 'admin.users' %}active{% endif %}">
+                            <i class="bi bi-people"></i> Users Manager
+                        </a>
+                        <a href="{{ url_for('admin.documents') }}" class="nav-item {% if request.endpoint == 'admin.documents' %}active{% endif %}">
+                            <i class="bi bi-file-earmark-arrow-up"></i> Document (RAG)
+                        </a>
+                        <a href="{{ url_for('admin.notices') }}" class="nav-item {% if request.endpoint == 'admin.notices' %}active{% endif %}">
+                            <i class="bi bi-megaphone"></i> Notices CRUD
+                        </a>
+                        <a href="{{ url_for('admin.placements') }}" class="nav-item {% if request.endpoint == 'admin.placements' %}active{% endif %}">
+                            <i class="bi bi-briefcase"></i> Placements CRUD
+                        </a>
+                        <a href="{{ url_for('admin.faqs') }}" class="nav-item {% if request.endpoint == 'admin.faqs' %}active{% endif %}">
+                            <i class="bi bi-question-circle"></i> FAQs CRUD
+                        </a>
+                    {% else %}
+                        <!-- Student Navigation links -->
+                        <div class="nav-section-title">Student Portal</div>
+                        <a href="{{ url_for('student.dashboard') }}" class="nav-item {% if request.endpoint == 'student.dashboard' %}active{% endif %}">
+                            <i class="bi bi-grid-1x2-fill"></i> Dashboard
+                        </a>
+                        <a href="{{ url_for('student.chat_interface') }}" class="nav-item {% if request.endpoint == 'student.chat_interface' %}active{% endif %}">
+                            <i class="bi bi-chat-square-text-fill"></i> AI Chatbot
+                        </a>
+                        <a href="{{ url_for('student.courses') }}" class="nav-item {% if request.endpoint == 'student.courses' %}active{% endif %}">
+                            <i class="bi bi-journal-bookmark-fill"></i> Academic Courses
+                        </a>
+                        <a href="{{ url_for('student.placements') }}" class="nav-item {% if request.endpoint == 'student.placements' %}active{% endif %}">
+                            <i class="bi bi-award-fill"></i> Placements & Stats
+                        </a>
+                        <a href="{{ url_for('student.profile') }}" class="nav-item {% if request.endpoint == 'student.profile' %}active{% endif %}">
+                            <i class="bi bi-person-fill-gear"></i> Settings Profile
+                        </a>
+                    {% endif %}
+                    
+                    <hr class="sidebar-divider">
+                    <a href="{{ url_for('auth.logout') }}" class="nav-item text-danger mt-auto">
+                        <i class="bi bi-box-arrow-left"></i> Sign Out
+                    </a>
+                {% else %}
+                    <div class="nav-section-title">Welcome Guest</div>
+                    <a href="{{ url_for('index') }}" class="nav-item {% if request.endpoint == 'index' %}active{% endif %}">
+                        <i class="bi bi-house-door-fill"></i> Home
+                    </a>
+                    <a href="{{ url_for('about') }}" class="nav-item {% if request.endpoint == 'about' %}active{% endif %}">
+                        <i class="bi bi-info-circle-fill"></i> About
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="nav-item {% if request.endpoint == 'auth.login' %}active{% endif %}">
+                        <i class="bi bi-box-arrow-in-right"></i> Sign In / Register
+                    </a>
+                {% endif %}
+            </nav>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            
+            <!-- Navbar Header -->
+            <header class="app-header">
+                <div class="d-flex align-items-center">
+                    <button class="btn-toggle-sidebar d-md-none me-3" onclick="toggleSidebar()">
+                        <i class="bi bi-list fs-3"></i>
+                    </button>
+                    <h2 class="header-page-title d-none d-sm-block">{% block page_header %}AI Support System{% endblock %}</h2>
+                </div>
+                
+                <div class="header-actions">
+                    <!-- Light / Dark Mode Toggle -->
+                    <button class="btn-theme-toggle" id="themeToggleBtn" onclick="toggleTheme()" title="Toggle Light/Dark Theme">
+                        <i class="bi bi-moon-fill" id="themeIcon"></i>
+                    </button>
+                    
+                    {% if session.get('user_id') %}
+                        <div class="user-profile-menu dropdown">
+                            <button class="dropdown-toggle" type="button" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                {% if session.get('role') == 'student' %}
+                                    <img src="{{ url_for('static', filename='uploads/avatars/' + session.get('profile_pic', 'default_avatar.png')) }}" alt="Avatar" class="header-avatar">
+                                {% else %}
+                                    <div class="header-avatar-placeholder"><i class="bi bi-shield-lock-fill"></i></div>
+                                {% endif %}
+                                <span class="d-none d-md-inline">{{ session.get('name') }}</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm" aria-labelledby="userMenuBtn">
+                                {% if session.get('role') == 'student' %}
+                                    <li><a class="dropdown-item" href="{{ url_for('student.profile') }}"><i class="bi bi-person me-2"></i> Profile Settings</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('student.chat_interface') }}"><i class="bi bi-chat-square-text me-2"></i> Launch Chat</a></li>
+                                {% else %}
+                                    <li><a class="dropdown-item" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer me-2"></i> Admin Panel</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-left me-2"></i> Sign Out</a></li>
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+            </header>
+            
+            <!-- Content Content -->
+            <main class="content-body">
+                <!-- Flask Flash Messaging -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        <div class="flash-messages-container">
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show" role="alert">
+                                    <i class="bi {% if category == 'success' %}bi-check-circle-fill{% elif category == 'warning' %}bi-exclamation-triangle-fill{% else %}bi-info-circle-fill{% endif %} me-2"></i>
+                                    {{ message }}
+                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+                
+                {% block content %}{% endblock %}
+            </main>
+            
+            <footer class="app-footer">
+                <p class="mb-0">© 2026 EduSphere AI College Support. Built for MCA Major Project Demonstration.</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JavaScript & Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-C6Rzsn9gE4g1gSGF+Oj39uW6Z+1HN3C5GuY3gGL93gMT2TB6CoTj58YGmw16EFz" crossorigin="anonymous"></script>
+    
+    <!-- Custom JS script -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

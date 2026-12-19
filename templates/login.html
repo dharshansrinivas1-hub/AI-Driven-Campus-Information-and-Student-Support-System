@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Authentication - EduSphere AI{% endblock %}
+{% block page_header %}Access Portal{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper d-flex align-items-center justify-content-center py-5">
+    <div class="card auth-card shadow border-0">
+        <div class="card-header border-0 bg-transparent text-center pt-4">
+            <i class="bi bi-cpu-fill fs-1 text-primary mb-2"></i>
+            <h3 class="font-heading fw-bold">EduSphere AI Portal</h3>
+            <p class="text-muted small">AI-Driven Campus Information & Student Support System</p>
+        </div>
+        
+        <div class="card-body px-4 pb-4">
+            <!-- Nav Tabs -->
+            <ul class="nav nav-pills nav-fill mb-4 auth-pills" id="authTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if active_tab == 'login' %}active{% endif %}" id="login-tab" data-bs-toggle="pill" data-bs-target="#login-panel" type="button" role="tab">Sign In</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if active_tab == 'register' %}active{% endif %}" id="register-tab" data-bs-toggle="pill" data-bs-target="#register-panel" type="button" role="tab">Register</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link {% if active_tab == 'forgot' %}active{% endif %}" id="forgot-tab" data-bs-toggle="pill" data-bs-target="#forgot-panel" type="button" role="tab">Reset Key</button>
+                </li>
+            </ul>
+            
+            <!-- Tab Panels -->
+            <div class="tab-content" id="authTabContent">
+                
+                <!-- 1. Login Panel -->
+                <div class="tab-pane fade {% if active_tab == 'login' %}show active{% endif %}" id="login-panel" role="tabpanel">
+                    <form action="{{ url_for('auth.login') }}" method="POST" class="needs-validation" novalidate>
+                        <div class="mb-3">
+                            <label for="loginEmail" class="form-label">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input type="email" class="form-control" id="loginEmail" name="email" placeholder="email@college.edu" required>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between">
+                                <label for="loginPassword" class="form-label">Password</label>
+                            </div>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                                <input type="password" class="form-control" id="loginPassword" name="password" placeholder="••••••••" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold mb-3">Sign In Account</button>
+                    </form>
+                </div>
+                
+                <!-- 2. Register Panel -->
+                <div class="tab-pane fade {% if active_tab == 'register' %}show active{% endif %}" id="register-panel" role="tabpanel">
+                    <form action="{{ url_for('auth.register') }}" method="POST" id="registrationForm" onsubmit="return validateRegForm()">
+                        <div class="mb-3">
+                            <label for="regName" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="regName" name="name" placeholder="John Doe" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regEmail" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="regEmail" name="email" placeholder="john.doe@college.edu" required>
+                            <div class="form-text small">Please use a valid college or personal email.</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="regRoll" class="form-label">Roll Number</label>
+                                <input type="text" class="form-control" id="regRoll" name="roll_number" placeholder="MCA202601">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="regDept" class="form-label">Department</label>
+                                <select class="form-select" id="regDept" name="department">
+                                    <option value="Computer Applications">Computer Applications</option>
+                                    <option value="Business Administration">Business Administration</option>
+                                    <option value="Computer Science Engineering">Engineering</option>
+                                    <option value="Science & Humanities">Science & Humanities</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="regPassword" class="form-label">Password</label>
+                            <input type="password" class="form-control" id="regPassword" name="password" placeholder="••••••••" required>
+                            <div class="form-text small">Min 8 chars, 1 uppercase, 1 lowercase, 1 number, 1 symbol.</div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="regConfirmPassword" class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" id="regConfirmPassword" name="confirm_password" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold">Register Student</button>
+                    </form>
+                </div>
+                
+                <!-- 3. Forgot Password Panel -->
+                <div class="tab-pane fade {% if active_tab == 'forgot' %}show active{% endif %}" id="forgot-panel" role="tabpanel">
+                    <!-- Step 1: Request Token -->
+                    <form action="{{ url_for('auth.forgot_password') }}" method="POST" class="mb-4">
+                        <div class="alert alert-info py-2 small mb-3">
+                            <i class="bi bi-info-circle me-1"></i> <strong>Step 1:</strong> Request a secure password reset token.
+                        </div>
+                        <div class="mb-3">
+                            <label for="resetEmail" class="form-label">Registered Email</label>
+                            <input type="email" class="form-control" id="resetEmail" name="email" placeholder="email@college.edu" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold">Request Reset Token</button>
+                    </form>
+                    
+                    <hr class="my-4 border-light-subtle">
+                    
+                    <!-- Step 2: Use Token -->
+                    <form action="{{ url_for('auth.reset_password_token') }}" method="POST">
+                        <div class="alert alert-primary py-2 small mb-3">
+                            <i class="bi bi-shield-lock-fill me-1"></i> <strong>Step 2:</strong> Enter token code to reset your password.
+                        </div>
+                        <div class="mb-3">
+                            <label for="resetToken" class="form-label">Reset Token / Code</label>
+                            <input type="text" class="form-control" id="resetToken" name="token" placeholder="Enter secure token code" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newPasswordInput" class="form-label">New Password</label>
+                            <input type="password" class="form-control" id="newPasswordInput" name="new_password" placeholder="••••••••" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="confirmPasswordInput" class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control" id="confirmPasswordInput" name="confirm_password" placeholder="••••••••" required>
+                        </div>
+                        <button type="submit" class="btn btn-success w-100 py-2.5 fw-semibold">Update Password</button>
+                    </form>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Front-end helper scripts for form switching and validation
+    function validateRegForm() {
+        const password = document.getElementById('regPassword').value;
+        const confirm = document.getElementById('regConfirmPassword').value;
+        if (password !== confirm) {
+            alert("Registration Passwords do not match.");
+            return false;
+        }
+        return true;
+    }
+    
+    function validateResetForm() {
+        const password = document.getElementById('resetPassword').value;
+        const confirm = document.getElementById('resetConfirmPassword').value;
+        if (password !== confirm) {
+            alert("Reset Passwords do not match.");
+            return false;
+        }
+        return true;
+    }
+    
+    // Automatically switch tabs if user clicks "Reset Password" inside other panels
+    document.addEventListener("DOMContentLoaded", function() {
+        // Toggle tabs programmatically from Flask active_tab variable
+        const activeTab = "{{ active_tab }}";
+        if (activeTab === 'register') {
+            const trigger = document.getElementById('register-tab');
+            if(trigger) bootstrap.Tab.getInstance(trigger)?.show() || new bootstrap.Tab(trigger).show();
+        } else if (activeTab === 'forgot') {
+            const trigger = document.getElementById('forgot-tab');
+            if(trigger) bootstrap.Tab.getInstance(trigger)?.show() || new bootstrap.Tab(trigger).show();
+        }
+    });
+</script>
+{% endblock %}

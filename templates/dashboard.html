@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - EduSphere AI{% endblock %}
+{% block page_header %}Student Dashboard{% endblock %}
+
+{% block content %}
+<!-- Welcome Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="dashboard-hero-card p-4 p-md-5 rounded-4 shadow-sm text-white">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <span class="badge bg-light text-primary fw-bold px-3 py-2 mb-3">WELCOME STUDENT</span>
+                    <h2 class="display-6 fw-bold font-heading mb-2">Hello, {{ student.name }}!</h2>
+                    <p class="lead mb-4">Access our AI-powered student assistant to query course structures, exams schedules, placement drives, academic regulations, or hostel structures.</p>
+                    <a href="{{ url_for('student.chat_interface') }}" class="btn btn-light text-primary fw-bold px-4 py-2.5 rounded-pill shadow-sm hover-translate">
+                        <i class="bi bi-chat-square-text-fill me-2"></i> Consult AI Campus Assistant
+                    </a>
+                </div>
+                <div class="col-lg-4 d-none d-lg-block text-center">
+                    <i class="bi bi-robot display-1 text-light opacity-50 animated-float"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Metrics & Quick Cards -->
+<div class="row g-4 mb-4">
+    <!-- Notice Board Summary -->
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0 border-top border-primary border-4 rounded-3">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-3 px-3">
+                <h5 class="fw-bold font-heading mb-0"><i class="bi bi-megaphone-fill text-primary me-2"></i> Notice Board</h5>
+                <span class="badge bg-primary-subtle text-primary rounded-pill">Recent</span>
+            </div>
+            <div class="card-body p-3">
+                {% if notices %}
+                    <div class="list-group list-group-flush notices-list">
+                        {% for notice in notices %}
+                            <div class="list-group-item px-0 py-2.5 border-bottom border-light-subtle">
+                                <div class="d-flex w-100 justify-content-between align-items-center mb-1">
+                                    <h6 class="mb-0 fw-semibold text-truncate" style="max-width: 70%;">{{ notice.title }}</h6>
+                                    <small class="text-muted fs-7">{{ notice.created_at.strftime('%d %b') }}</small>
+                                </div>
+                                <p class="mb-1 text-muted text-truncate-2 small">{{ notice.content }}</p>
+                                <span class="badge bg-secondary-subtle text-secondary fs-7 py-1 px-2">{{ notice.category }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-4 my-2"><i class="bi bi-info-circle me-1"></i> No notices published yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Academic Calendar Highlights -->
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm border-0 border-top border-warning border-4 rounded-3">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-3 px-3">
+                <h5 class="fw-bold font-heading mb-0"><i class="bi bi-calendar-event-fill text-warning me-2"></i> Upcoming Events</h5>
+                <span class="badge bg-warning-subtle text-warning rounded-pill">Calendar</span>
+            </div>
+            <div class="card-body p-3">
+                {% if events %}
+                    <div class="timeline-widget">
+                        {% for event in events %}
+                            <div class="d-flex align-items-start mb-3 timeline-item">
+                                <div class="event-date-badge text-center me-3 p-2 bg-light rounded shadow-sm border border-light-subtle">
+                                    <span class="d-block fw-bold text-warning lh-1">{{ event.event_date.strftime('%d') }}</span>
+                                    <span class="text-muted small fs-7 text-uppercase">{{ event.event_date.strftime('%b') }}</span>
+                                </div>
+                                <div class="event-info">
+                                    <h6 class="mb-0 fw-semibold text-truncate-1">{{ event.event_name }}</h6>
+                                    <p class="mb-0 text-muted small">{{ event.description or 'No details provided.' }}</p>
+                                    <span class="badge {% if event.event_type == 'Exam' %}bg-danger-subtle text-danger{% elif event.event_type == 'Holiday' %}bg-success-subtle text-success{% else %}bg-info-subtle text-info{% endif %} fs-8 mt-1">{{ event.event_type }}</span>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center py-4 my-2"><i class="bi bi-info-circle me-1"></i> No events scheduled.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile & Placement Drive Summary -->
+    <div class="col-md-12 col-xl-4">
+        <div class="row g-4">
+            <!-- Profile overview -->
+            <div class="col-md-6 col-xl-12">
+                <div class="card shadow-sm border-0 rounded-3">
+                    <div class="card-body p-4 text-center">
+                        <img src="{{ url_for('static', filename='uploads/avatars/' + student.profile_pic) }}" alt="Avatar" class="avatar-lg rounded-circle border border-primary border-3 shadow-sm mb-3">
+                        <h5 class="fw-bold font-heading mb-1">{{ student.name }}</h5>
+                        <p class="text-muted small mb-3">{{ student.roll_number or 'No Roll No' }} | {{ student.department or 'N/A' }}</p>
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('student.profile') }}" class="btn btn-outline-primary btn-sm rounded-pill"><i class="bi bi-pencil-square me-1"></i> Edit Profile Settings</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recruitment Highlight -->
+            <div class="col-md-6 col-xl-12">
+                <div class="card shadow-sm border-0 border-top border-success border-4 rounded-3">
+                    <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-3 px-3">
+                        <h5 class="fw-bold font-heading mb-0"><i class="bi bi-briefcase-fill text-success me-2"></i> Placement Drives</h5>
+                        <a href="{{ url_for('student.placements') }}" class="text-success small text-decoration-none">View All</a>
+                    </div>
+                    <div class="card-body p-3">
+                        {% if placements %}
+                            <div class="list-group list-group-flush placement-drives-list">
+                                {% for drive in placements[:2] %}
+                                    <div class="list-group-item px-0 py-2 border-bottom border-light-subtle">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <h6 class="mb-0 fw-semibold text-truncate-1">{{ drive.company_name }}</h6>
+                                                <small class="text-muted fs-7">Drive: {{ drive.drive_date.strftime('%d %b %Y') }}</small>
+                                            </div>
+                                            <span class="badge bg-success text-white">{{ drive.package_lpa }} LPA</span>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted text-center py-4 my-2"><i class="bi bi-info-circle me-1"></i> No drives listed yet.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

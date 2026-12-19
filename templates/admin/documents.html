@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}RAG Document Manager - EduSphere AI{% endblock %}
+{% block page_header %}Document Indexer (RAG){% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left Panel: Upload and Index Form -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-transparent border-0 pt-3.5 px-4">
+                <h5 class="fw-bold font-heading mb-0"><i class="bi bi-cloud-arrow-up text-primary me-2"></i> Index New Document</h5>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <form action="{{ url_for('admin.documents') }}" method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="docTitle" class="form-label">Document Title</label>
+                        <input type="text" class="form-control" id="docTitle" name="title" placeholder="e.g. Academic Calendar 2026-27" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="docCategory" class="form-label">Knowledge Category</label>
+                        <select class="form-select" id="docCategory" name="category" required>
+                            <option value="Academic Calendar">Academic Calendar</option>
+                            <option value="Fee Structure">Fee Structure</option>
+                            <option value="Placement Reports">Placement Reports</option>
+                            <option value="Syllabus">Syllabus</option>
+                            <option value="Regulations">Regulations</option>
+                            <option value="Hostel Information">Hostel Information</option>
+                            <option value="Notices">Notices</option>
+                        </select>
+                        <div class="form-text small">Helps filter source references during vector search.</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="docFile" class="form-label">Document File</label>
+                        <input class="form-control" type="file" id="docFile" name="document" accept=".pdf,.docx,.txt" required>
+                        <div class="form-text small">Accepted formats: <strong>.pdf, .docx, .txt</strong>. Max size: 10MB.</div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold rounded-pill">
+                        <i class="bi bi-cpu me-2"></i> Upload & Vectorize
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: Document List -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-3.5 px-4">
+                <h5 class="fw-bold font-heading mb-0"><i class="bi bi-file-earmark-text text-primary me-2"></i> Indexed Knowledge Catalog</h5>
+                <span class="badge bg-success-subtle text-success rounded-pill font-heading">{{ documents|length }} Files</span>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="table-light">
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th class="text-center">Format</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if documents %}
+                                {% for doc in documents %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-dark text-truncate-1" style="max-width: 200px;">{{ doc.title }}</div>
+                                            <span class="text-muted fs-8">Uploaded: {{ doc.uploaded_at.strftime('%d %b %Y') }}</span>
+                                        </td>
+                                        <td><span class="badge bg-light text-dark border border-light-subtle">{{ doc.category }}</span></td>
+                                        <td class="text-center">
+                                            <span class="badge {% if doc.file_type == 'pdf' %}bg-danger-subtle text-danger{% elif doc.file_type == 'docx' %}bg-primary-subtle text-primary{% else %}bg-secondary-subtle text-secondary{% endif %} text-uppercase">
+                                                {{ doc.file_type }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <!-- Download Link -->
+                                                <a href="{{ url_for('static', filename=doc.file_path) }}" class="btn btn-outline-secondary btn-sm rounded-circle" target="_blank" title="View/Download File">
+                                                    <i class="bi bi-eye"></i>
+                                                </a>
+                                                <!-- Delete Button -->
+                                                <form action="{{ url_for('admin.delete_document', doc_id=doc.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this document from the SQL database and vector store collection?');">
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle" title="Delete & Wipe Index">
+                                                        <i class="bi bi-trash3"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        <i class="bi bi-cloud-slash display-5 d-block mb-2"></i> No files uploaded.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

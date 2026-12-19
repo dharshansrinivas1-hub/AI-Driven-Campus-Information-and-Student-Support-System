@@ -1,0 +1,38 @@
+Master of Computer Applications (MCA) Syllabus Overview
+Academic Year: 2026-2027
+Institution: School of Computer Applications
+
+Program Structure:
+The MCA program is a 2-year post-graduate degree divided into 4 semesters. Students must maintain at least 75% attendance in both theory and practical classes to be eligible to sit for semester-end examinations.
+
+Semester 1:
+- MCA-101: Advanced Java Programming (Core)
+  Core concepts of multithreading, collections framework, socket programming, JDBC database connectivity, and servlet/JSP basics.
+- MCA-102: Relational Database Management Systems (Core)
+  SQL queries, database normalization, indexing mechanisms, transaction management (ACID properties), and query optimization.
+- MCA-103: Computer Networks
+  OSI and TCP/IP protocol stacks, routing algorithms, socket programming models, and network security foundations.
+- MCA-104: Mathematical Foundations
+  Discrete mathematics, logic gates, set theory, probability distributions, and matrices.
+
+Semester 2:
+- MCA-201: Python Programming and Scripting (Core)
+  Data structures (lists, dicts), file handling, OOP, NumPy/Pandas libraries, and data visualization.
+- MCA-202: Object Oriented Software Engineering (Core)
+  UML modeling, Agile methodologies, software testing tools, CI/CD pipelines, and project design patterns.
+- MCA-203: Web Technologies
+  HTML5, CSS3, modern JavaScript, JSON, AJAX, RESTful APIs, and basic Node.js structures.
+- MCA-204: Algorithms and Advanced Data Structures
+  Sorting algorithms, tree structures (AVL, B-Trees), graph algorithms (Dijkstra, Prim's), and complexity analysis.
+
+Semester 3:
+- MCA-301: Machine Learning & Intelligent Systems (Elective-I)
+  Supervised learning, regression models, classification models, neural network architectures, and deep learning libraries.
+- MCA-302: Cloud Computing Architecture
+  Virtualization technologies, AWS/GCP service models (IaaS, PaaS, SaaS), cloud security, and Docker containerization.
+- MCA-303: Mobile Application Development
+  Android studio environments, intent filters, state persistence, SQLite integrations, and hybrid frameworks.
+
+Semester 4:
+- MCA-401: Major Project & Industry Internship
+  A full-time 6-month industry project leading to research thesis writing and system development presentation.

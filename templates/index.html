@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}EduSphere AI - Campus Information & Student Support{% endblock %}
+{% block page_header %}Welcome to EduSphere AI{% endblock %}
+
+{% block content %}
+<div class="row align-items-center justify-content-center py-5 auth-wrapper">
+    <div class="col-lg-6 mb-5 mb-lg-0 text-center text-lg-start pe-lg-5">
+        <div class="logo-wrapper mb-4 d-inline-flex align-items-center justify-content-center justify-content-lg-start">
+            <i class="bi bi-cpu-fill logo-icon display-3 text-primary me-3"></i>
+            <div>
+                <h1 class="display-4 fw-bold font-heading mb-0 text-gradient text-primary">EduSphere AI</h1>
+                <span class="fs-5 text-muted fw-semibold">Next-Gen College Information & Support Portal</span>
+            </div>
+        </div>
+        <p class="lead mb-4">
+            An advanced AI-powered platform for student success. Ask questions in natural language and receive accurate, instant answers retrieved directly from official college documents, notice boards, fee structures, hostels, academic calendars, and placement history.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center justify-content-lg-start gap-3">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-primary px-4 py-2.5 rounded-pill fw-semibold hover-translate" id="btn-portal-login">
+                <i class="bi bi-box-arrow-in-right me-2"></i> Student Access Portal
+            </a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-outline-primary px-4 py-2.5 rounded-pill fw-semibold hover-translate" id="btn-portal-register">
+                <i class="bi bi-person-plus me-2"></i> Register New Student
+            </a>
+            <a href="{{ url_for('auth.login', tab='forgot') }}" class="btn btn-link px-3 py-2 text-decoration-none text-secondary hover-translate" id="btn-portal-forgot">
+                <i class="bi bi-question-circle me-1"></i> Forgot Password?
+            </a>
+        </div>
+    </div>
+    
+    <div class="col-md-8 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-4 transition-card p-4">
+            <div class="card-body text-center">
+                <i class="bi bi-shield-lock-fill display-5 text-primary mb-3"></i>
+                <h3 class="font-heading fw-bold mb-3">Administrative Desk</h3>
+                <p class="text-muted mb-4 small">
+                    Authorized faculty members and system administrators can log in here to upload calendar updates, manage notice publications, configure FAQs, and coordinate placement drive schedules.
+                </p>
+                <div class="d-grid">
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-secondary py-2.5 rounded-pill fw-semibold hover-translate" id="btn-portal-admin-login">
+                        <i class="bi bi-shield-shaded me-2"></i> Administrator Login
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

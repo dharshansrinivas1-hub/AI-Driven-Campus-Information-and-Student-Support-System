@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ Manager - EduSphere AI{% endblock %}
+{% block page_header %}FAQ Manager{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column: Add FAQ Form -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-transparent border-0 pt-3.5 px-4">
+                <h5 class="fw-bold font-heading mb-0"><i class="bi bi-question-circle text-primary me-2"></i> Register New FAQ</h5>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <form action="{{ url_for('admin.faqs') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="faqQuestion" class="form-label">Question</label>
+                        <input type="text" class="form-control" id="faqQuestion" name="question" placeholder="e.g. What is the tuition fee for BCA?" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="faqCategory" class="form-label">Category</label>
+                        <select class="form-select" id="faqCategory" name="category" required>
+                            <option value="General">General</option>
+                            <option value="Fees">Fees</option>
+                            <option value="Hostel">Hostel</option>
+                            <option value="Admissions">Admissions</option>
+                            <option value="Exams">Exams</option>
+                            <option value="Regulations">Regulations</option>
+                            <option value="Faculty">Faculty</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="faqAnswer" class="form-label">Answer Text</label>
+                        <textarea class="form-control" id="faqAnswer" name="answer" rows="5" placeholder="Provide answer detail here..." required></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold rounded-pill">
+                        <i class="bi bi-plus-circle me-1"></i> Register FAQ
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: FAQs Directory -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-3.5 px-4">
+                <h5 class="fw-bold font-heading mb-0"><i class="bi bi-patch-question text-primary me-2"></i> FAQs Directory</h5>
+                <span class="badge bg-info-subtle text-info rounded-pill font-heading">{{ faqs|length }} FAQs</span>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="table-light">
+                                <th>Category</th>
+                                <th>Question</th>
+                                <th>Answer Preview</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if faqs %}
+                                {% for item in faqs %}
+                                    <tr>
+                                        <td><span class="badge bg-light text-dark border border-light-subtle">{{ item.category }}</span></td>
+                                        <td class="fw-semibold text-dark"><small class="text-truncate-2 d-block" style="max-width: 180px;">{{ item.question }}</small></td>
+                                        <td><small class="text-muted text-truncate-2 d-block" style="max-width: 250px;">{{ item.answer }}</small></td>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <!-- Edit Trigger Button -->
+                                                <button class="btn btn-outline-primary btn-sm rounded-circle" data-bs-toggle="modal" data-bs-target="#editFaqModal{{ item.id }}" title="Edit FAQ">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <!-- Delete Button -->
+                                                <form action="{{ url_for('admin.delete_faq', faq_id=item.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this FAQ?');">
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle" title="Delete FAQ">
+                                                        <i class="bi bi-trash3"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Edit FAQ Modal -->
+                                    <div class="modal fade" id="editFaqModal{{ item.id }}" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title fw-bold font-heading">Edit FAQ Record</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <form action="{{ url_for('admin.edit_faq', faq_id=item.id) }}" method="POST">
+                                                    <div class="modal-body">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Question</label>
+                                                            <input type="text" class="form-control" name="question" value="{{ item.question }}" required>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Category</label>
+                                                            <select class="form-select" name="category" required>
+                                                                <option value="General" {% if item.category == 'General' %}selected{% endif %}>General</option>
+                                                                <option value="Fees" {% if item.category == 'Fees' %}selected{% endif %}>Fees</option>
+                                                                <option value="Hostel" {% if item.category == 'Hostel' %}selected{% endif %}>Hostel</option>
+                                                                <option value="Admissions" {% if item.category == 'Admissions' %}selected{% endif %}>Admissions</option>
+                                                                <option value="Exams" {% if item.category == 'Exams' %}selected{% endif %}>Exams</option>
+                                                                <option value="Regulations" {% if item.category == 'Regulations' %}selected{% endif %}>Regulations</option>
+                                                                <option value="Faculty" {% if item.category == 'Faculty' %}selected{% endif %}>Faculty</option>
+                                                            </select>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Answer Text</label>
+                                                            <textarea class="form-control" name="answer" rows="5" required>{{ item.answer }}</textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Close</button>
+                                                        <button type="submit" class="btn btn-primary rounded-pill px-4">Update FAQ</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- End Modal -->
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">
+                                        <i class="bi bi-question-lg display-5 d-block mb-2 text-light-emphasis"></i> No FAQs registered.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

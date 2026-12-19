@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Placements Hub - EduSphere AI{% endblock %}
+{% block page_header %}Campus Placements{% endblock %}
+
+{% block content %}
+<!-- Placement Stats Header -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-4 bg-primary-subtle text-primary">
+            <div class="card-body p-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                    <h4 class="fw-bold font-heading mb-1"><i class="bi bi-rocket-takeoff-fill me-2"></i> Careers & Placements Hub</h4>
+                    <p class="text-primary-emphasis mb-0 small">Track upcoming recruitment drives, search historical placement records, and check package statistics.</p>
+                </div>
+                <div class="d-flex gap-3 text-center">
+                    <div class="bg-body py-2 px-3.5 rounded shadow-xs">
+                        <span class="d-block text-muted fs-8 text-uppercase">Highest LPA</span>
+                        <span class="fw-bold fs-5 text-dark">₹44.00 L</span>
+                    </div>
+                    <div class="bg-body py-2 px-3.5 rounded shadow-xs">
+                        <span class="d-block text-muted fs-8 text-uppercase">Avg Package</span>
+                        <span class="fw-bold fs-5 text-dark">₹13.02 L</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Academic Year Wise Statistics Grid -->
+<div class="row g-4 mb-4">
+    {% for stat in stats %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm border-0 rounded-3 text-center">
+                <div class="card-body p-3.5">
+                    <span class="badge bg-secondary-subtle text-secondary mb-2 font-heading">AY: {{ stat.academic_year }}</span>
+                    <h6 class="fw-semibold text-muted mb-3">Placement Overview</h6>
+                    
+                    <div class="row g-2">
+                        <div class="col-4 border-end border-light-subtle">
+                            <h4 class="fw-bold text-primary mb-0">{{ stat.total_drives }}</h4>
+                            <span class="text-muted fs-8 text-uppercase d-block">Drives</span>
+                        </div>
+                        <div class="col-4 border-end border-light-subtle">
+                            <h4 class="fw-bold text-success mb-0">₹{{ "{:.1f}".format(stat.max_package) }}L</h4>
+                            <span class="text-muted fs-8 text-uppercase d-block">Max LPA</span>
+                        </div>
+                        <div class="col-4">
+                            <h4 class="fw-bold text-warning mb-0">₹{{ "{:.1f}".format(stat.avg_package) }}L</h4>
+                            <span class="text-muted fs-8 text-uppercase d-block">Avg LPA</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>
+
+<!-- Recruitment Drives Grid with Search -->
+<div class="card shadow-sm border-0 rounded-3 mb-4">
+    <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center flex-wrap gap-2 pt-3 px-3.5">
+        <h5 class="fw-bold font-heading mb-0"><i class="bi bi-briefcase text-primary me-2"></i> Campus Recruitment Schedules</h5>
+        <!-- Search Input -->
+        <div class="search-box position-relative" style="width: 250px;">
+            <i class="bi bi-search position-absolute top-50 start-0 translate-middle-y ms-2.5 text-muted"></i>
+            <input type="text" class="form-control form-control-sm rounded-pill ps-5" id="placementSearch" placeholder="Search companies, profiles..." onkeyup="filterPlacements()">
+        </div>
+    </div>
+    
+    <div class="card-body p-3.5">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="placementsTable">
+                <thead>
+                    <tr class="table-light">
+                        <th>Company Name</th>
+                        <th>Drive Date</th>
+                        <th>Eligibility Criteria</th>
+                        <th class="text-center">Package (LPA)</th>
+                        <th>Academic Year</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if drives %}
+                        {% for drive in drives %}
+                            <tr class="placement-row">
+                                <td>
+                                    <div class="fw-bold text-dark">{{ drive.company_name }}</div>
+                                    <small class="text-muted text-truncate-1" style="max-width: 300px;" title="{{ drive.details }}">{{ drive.details }}</small>
+                                </td>
+                                <td><i class="bi bi-calendar3 text-primary me-1.5"></i> {{ drive.drive_date.strftime('%d %b %Y') }}</td>
+                                <td><small class="text-muted text-truncate-2 d-block" style="max-width: 250px;">{{ drive.eligibility }}</small></td>
+                                <td class="text-center fw-bold text-success">₹{{ "{:,.2f}".format(drive.package_lpa) }} Lakhs</td>
+                                <td>{{ drive.academic_year }}</td>
+                                <td class="text-center">
+                                    <span class="badge {% if drive.status == 'Upcoming' %}bg-warning-subtle text-warning{% else %}bg-success-subtle text-success{% endif %} rounded-pill">
+                                        {{ drive.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-muted">
+                                <i class="bi bi-briefcase display-6 d-block mb-2"></i> No placement records found.
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Live Search Filter logic for Placement Drives
+    function filterPlacements() {
+        const query = document.getElementById('placementSearch').value.toLowerCase();
+        const rows = document.querySelectorAll('.placement-row');
+        
+        rows.forEach(row => {
+            const textContent = row.textContent.toLowerCase();
+            if (textContent.includes(query)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

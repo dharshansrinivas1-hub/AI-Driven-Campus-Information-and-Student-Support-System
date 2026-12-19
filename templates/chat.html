@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+
+{% block title %}AI Campus Assistant - EduSphere AI{% endblock %}
+{% block page_header %}AI Campus Assistant{% endblock %}
+
+{% block extra_head %}
+<!-- Markdown Parser CDN for rendering markdown responses beautifully -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="chat-wrapper d-flex flex-column rounded-4 shadow-sm border border-light-subtle bg-body">
+    <!-- Chat Header -->
+    <div class="chat-header-bar p-3 border-bottom border-light-subtle d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <div class="assistant-avatar bg-primary-subtle text-primary rounded-circle me-3 d-flex align-items-center justify-content-center">
+                <i class="bi bi-robot fs-4"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold font-heading mb-0">Campus AI Support</h5>
+                <small class="text-success d-flex align-items-center"><span class="pulse-dot me-1.5"></span> Online - RAG Knowledge Base</small>
+            </div>
+        </div>
+        <div>
+            <button class="btn btn-outline-danger btn-sm rounded-pill px-3" onclick="clearChatHistory()" title="Clear conversation history">
+                <i class="bi bi-trash3 me-1"></i> Clear Conversation
+            </button>
+        </div>
+    </div>
+    
+    <!-- Chat Canvas / Messages Area -->
+    <div class="chat-canvas p-3 p-md-4 flex-grow-1 overflow-y-auto" id="chatCanvas">
+        <!-- Default Welcome / Suggestion Chips -->
+        <div class="text-center chat-welcome-banner py-4 max-w-600 mx-auto" id="welcomeBanner">
+            <i class="bi bi-chat-heart display-4 text-primary opacity-75 mb-3 d-block"></i>
+            <h4 class="fw-bold font-heading">How can I assist you today?</h4>
+            <p class="text-muted small mb-4">I retrieve facts from uploaded college flyers, academic calendars, fee documents, placement records, and institutional regulations to generate answers.</p>
+            
+            <div class="suggestion-chips d-flex flex-wrap justify-content-center gap-2">
+                <button class="btn btn-light btn-sm rounded-pill border border-light-subtle text-muted hover-translate" onclick="sendSuggestion('What is the fee structure for MCA?')">What is the fee for MCA?</button>
+                <button class="btn btn-light btn-sm rounded-pill border border-light-subtle text-muted hover-translate" onclick="sendSuggestion('When are the end semester exams starting?')">When are the semester exams?</button>
+                <button class="btn btn-light btn-sm rounded-pill border border-light-subtle text-muted hover-translate" onclick="sendSuggestion('What is the eligibility criteria for MCA admissions?')">MCA Admission Eligibility</button>
+                <button class="btn btn-light btn-sm rounded-pill border border-light-subtle text-muted hover-translate" onclick="sendSuggestion('List some companies visiting the college for placement drives.')">Which companies visit for placements?</button>
+                <button class="btn btn-light btn-sm rounded-pill border border-light-subtle text-muted hover-translate" onclick="sendSuggestion('Who is the hostel warden and how do I contact them?')">Hostel Warden Details</button>
+            </div>
+        </div>
+        
+        <!-- Render saved chat history -->
+        {% if history %}
+            {% for chat in history %}
+                <!-- Student bubble -->
+                <div class="chat-bubble-container user-bubble-container d-flex justify-content-end mb-4">
+                    <div class="chat-bubble user-bubble px-3 py-2.5 rounded-4 shadow-xs">
+                        <div class="bubble-text">{{ chat.question }}</div>
+                        <small class="bubble-time text-end d-block mt-1 opacity-75 fs-8">{{ chat.created_at.strftime('%I:%M %p') }}</small>
+                    </div>
+                </div>
+                <!-- AI bubble -->
+                <div class="chat-bubble-container ai-bubble-container d-flex mb-4">
+                    <div class="chat-bubble-avatar bg-primary-subtle text-primary rounded-circle me-2.5 d-flex align-items-center justify-content-center">
+                        <i class="bi bi-robot"></i>
+                    </div>
+                    <div class="chat-bubble ai-bubble px-3 py-2.5 rounded-4 shadow-xs">
+                        <div class="bubble-text markdown-render">{{ chat.response }}</div>
+                        <small class="bubble-time d-block mt-1 text-muted fs-8">{{ chat.created_at.strftime('%I:%M %p') }}</small>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <!-- Typing Indicator template (hidden by default) -->
+        <div class="chat-bubble-container ai-bubble-container d-flex mb-4 d-none" id="typingIndicator">
+            <div class="chat-bubble-avatar bg-primary-subtle text-primary rounded-circle me-2.5 d-flex align-items-center justify-content-center">
+                <i class="bi bi-robot"></i>
+            </div>
+            <div class="chat-bubble ai-bubble px-3 py-2.5 rounded-4 shadow-xs bg-light">
+                <div class="typing-indicator-dots d-flex align-items-center">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chat Input Form -->
+    <div class="chat-input-bar p-3 border-top border-light-subtle bg-light-subtle rounded-bottom-4">
+        <form id="chatForm" class="d-flex gap-2" onsubmit="handleChatSubmit(event)">
+            <input type="text" class="form-control rounded-pill px-3.5" id="chatInput" placeholder="Ask about syllabus, regulations, holidays, placements..." autocomplete="off" required>
+            <button type="submit" class="btn btn-primary rounded-circle d-flex align-items-center justify-content-center chat-send-btn" id="sendBtn">
+                <i class="bi bi-send-fill fs-5"></i>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const chatCanvas = document.getElementById('chatCanvas');
+    const welcomeBanner = document.getElementById('welcomeBanner');
+    const chatInput = document.getElementById('chatInput');
+    const typingIndicator = document.getElementById('typingIndicator');
+    
+    // Auto-scroll chat window to bottom
+    function scrollToBottom() {
+        chatCanvas.scrollTop = chatCanvas.scrollHeight;
+    }
+    
+    // Compile markdown response bubbles to HTML
+    function compileMarkdownBubbles() {
+        document.querySelectorAll('.markdown-render').forEach(bubble => {
+            const raw = bubble.innerText;
+            // Compile marked library parsing
+            bubble.innerHTML = marked.parse(raw);
+            bubble.classList.remove('markdown-render');
+        });
+    }
+    
+    // Suggestion chip trigger
+    function sendSuggestion(text) {
+        chatInput.value = text;
+        document.getElementById('chatForm').dispatchEvent(new Event('submit'));
+    }
+    
+    // Handle Chat Submit
+    async function handleChatSubmit(event) {
+        event.preventDefault();
+        const question = chatInput.value.trim();
+        if (!question) return;
+        
+        // Hide welcome banner if visible
+        if (welcomeBanner) welcomeBanner.style.display = 'none';
+        
+        // 1. Append Student Bubble
+        appendMessageBubble(question, 'user');
+        chatInput.value = '';
+        scrollToBottom();
+        
+        // 2. Show Typing Indicator
+        typingIndicator.classList.remove('d-none');
+        scrollToBottom();
+        
+        try {
+            // 3. Make AJAX API post call to /chat/ask
+            const response = await fetch("{{ url_for('student.chat_ask') }}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question: question })
+            });
+            
+            const data = await response.json();
+            
+            // 4. Hide Typing Indicator
+            typingIndicator.classList.add('d-none');
+            
+            if (data.error) {
+                appendMessageBubble("Error: " + data.error, 'ai');
+            } else {
+                appendMessageBubble(data.response, 'ai', true);
+            }
+        } catch (err) {
+            typingIndicator.classList.add('d-none');
+            appendMessageBubble("Failed to connect to the campus server. Please check your network connection.", 'ai');
+        }
+        
+        scrollToBottom();
+    }
+    
+    // Append Message Bubble
+    function appendMessageBubble(text, sender, isMarkdown = false) {
+        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const container = document.createElement('div');
+        
+        if (sender === 'user') {
+            container.className = 'chat-bubble-container user-bubble-container d-flex justify-content-end mb-4';
+            container.innerHTML = `
+                <div class="chat-bubble user-bubble px-3 py-2.5 rounded-4 shadow-xs">
+                    <div class="bubble-text">${escapeHtml(text)}</div>
+                    <small class="bubble-time text-end d-block mt-1 opacity-75 fs-8">${timeStr}</small>
+                </div>
+            `;
+        } else {
+            container.className = 'chat-bubble-container ai-bubble-container d-flex mb-4';
+            
+            let compiledContent = isMarkdown ? marked.parse(text) : escapeHtml(text).replace(/\n/g, '<br>');
+            
+            container.innerHTML = `
+                <div class="chat-bubble-avatar bg-primary-subtle text-primary rounded-circle me-2.5 d-flex align-items-center justify-content-center">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <div class="chat-bubble ai-bubble px-3 py-2.5 rounded-4 shadow-xs">
+                    <div class="bubble-text">${compiledContent}</div>
+                    <small class="bubble-time d-block mt-1 text-muted fs-8">${timeStr}</small>
+                </div>
+            `;
+        }
+        
+        // Insert before typing indicator
+        chatCanvas.insertBefore(container, typingIndicator);
+    }
+    
+    // HTML Escaper helper
+    const def_escape = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+    };
+    function escapeHtml(text) {
+        return text.replace(/[&<>"']/g, function(m) { return def_escape[m]; });
+    }
+    
+    // Clear Chat history API handler
+    async function clearChatHistory() {
+        if (!confirm("Are you sure you want to permanently clear your conversation history?")) return;
+        
+        try {
+            const response = await fetch("{{ url_for('student.chat_clear') }}", { method: 'POST' });
+            const data = await response.json();
+            if (data.success) {
+                // Clear page except welcome and typing indicator
+                const bubbles = chatCanvas.querySelectorAll('.chat-bubble-container');
+                bubbles.forEach(b => {
+                    if (b.id !== 'typingIndicator') b.remove();
+                });
+                if (welcomeBanner) welcomeBanner.style.display = 'block';
+                alert(data.success);
+            } else {
+                alert("Failed to clear chat history: " + data.error);
+            }
+        } catch (e) {
+            alert("Error connecting to server to clear history.");
+        }
+    }
+    
+    // Initial compilations
+    document.addEventListener("DOMContentLoaded", () => {
+        compileMarkdownBubbles();
+        scrollToBottom();
+        
+        // Check if there are existing message bubbles, if so, hide welcome banner
+        const existingBubbles = chatCanvas.querySelectorAll('.chat-bubble-container:not(#typingIndicator)');
+        if (existingBubbles.length > 0 && welcomeBanner) {
+            welcomeBanner.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

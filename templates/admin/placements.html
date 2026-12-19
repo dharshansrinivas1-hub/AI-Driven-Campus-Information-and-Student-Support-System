@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Placement Manager - EduSphere AI{% endblock %}
+{% block page_header %}Placement Records Manager{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Left Column: Add Drive Form -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-transparent border-0 pt-3.5 px-4">
+                <h5 class="fw-bold font-heading mb-0"><i class="bi bi-briefcase-fill text-primary me-2"></i> Register Placement Drive</h5>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <form action="{{ url_for('admin.placements') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="compName" class="form-label">Company Name</label>
+                        <input type="text" class="form-control" id="compName" name="company_name" placeholder="e.g. Google India" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="driveDate" class="form-label">Drive Date</label>
+                            <input type="date" class="form-control" id="driveDate" name="drive_date" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="packageLpa" class="form-label">Package (LPA)</label>
+                            <input type="number" step="0.01" class="form-control" id="packageLpa" name="package_lpa" placeholder="7.5" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="acadYear" class="form-label">Academic Year</label>
+                            <input type="text" class="form-control" id="acadYear" name="academic_year" placeholder="2026-2027" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="driveStatus" class="form-label">Status</label>
+                            <select class="form-select" id="driveStatus" name="status">
+                                <option value="Upcoming">Upcoming</option>
+                                <option value="Completed">Completed</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="eligibility" class="form-label">Student Eligibility</label>
+                        <input type="text" class="form-control" id="eligibility" name="eligibility" placeholder="CGPA > 6.5, No backlogs" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="details" class="form-label">Drive Details</label>
+                        <textarea class="form-control" id="details" name="details" rows="3" placeholder="Recruitment steps, roles details..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold rounded-pill">
+                        <i class="bi bi-briefcase me-1"></i> Register Drive
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Drives Directory -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-3.5 px-4">
+                <h5 class="fw-bold font-heading mb-0"><i class="bi bi-card-list text-primary me-2"></i> Placement Drives Directory</h5>
+                <span class="badge bg-success-subtle text-success rounded-pill font-heading">{{ drives|length }} Drives</span>
+            </div>
+            
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr class="table-light">
+                                <th>Company</th>
+                                <th>Schedule</th>
+                                <th>Package</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if drives %}
+                                {% for drive in drives %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-dark">{{ drive.company_name }}</div>
+                                            <small class="text-muted text-truncate-1" style="max-width: 150px;">{{ drive.academic_year }}</small>
+                                        </td>
+                                        <td><small>{{ drive.drive_date.strftime('%d %b %Y') }}</small></td>
+                                        <td class="fw-bold text-success">₹{{ "{:.2f}".format(drive.package_lpa) }}L</td>
+                                        <td class="text-center">
+                                            <span class="badge {% if drive.status == 'Upcoming' %}bg-warning-subtle text-warning{% else %}bg-success-subtle text-success{% endif %} rounded-pill">
+                                                {{ drive.status }}
+                                            </span>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <!-- Edit Trigger Button -->
+                                                <button class="btn btn-outline-primary btn-sm rounded-circle" data-bs-toggle="modal" data-bs-target="#editDriveModal{{ drive.id }}" title="Edit Drive">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
+                                                <!-- Delete Button -->
+                                                <form action="{{ url_for('admin.delete_placement', drive_id=drive.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this drive record?');">
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-circle" title="Delete Drive">
+                                                        <i class="bi bi-trash3"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Edit Placement Modal -->
+                                    <div class="modal fade" id="editDriveModal{{ drive.id }}" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content">
+                                                <div class="modal-header">
+                                                    <h5 class="modal-title fw-bold font-heading">Edit Recruitment Details</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <form action="{{ url_for('admin.edit_placement', drive_id=drive.id) }}" method="POST">
+                                                    <div class="modal-body">
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Company Name</label>
+                                                            <input type="text" class="form-control" name="company_name" value="{{ drive.company_name }}" required>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-6 mb-3">
+                                                                <label class="form-label">Drive Date</label>
+                                                                <input type="date" class="form-control" name="drive_date" value="{{ drive.drive_date.strftime('%Y-%m-%d') }}" required>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <label class="form-label">Package (LPA)</label>
+                                                                <input type="number" step="0.01" class="form-control" name="package_lpa" value="{{ drive.package_lpa }}" required>
+                                                            </div>
+                                                        </div>
+                                                        <div class="row">
+                                                            <div class="col-md-6 mb-3">
+                                                                <label class="form-label">Academic Year</label>
+                                                                <input type="text" class="form-control" name="academic_year" value="{{ drive.academic_year }}" required>
+                                                            </div>
+                                                            <div class="col-md-6 mb-3">
+                                                                <label class="form-label">Status</label>
+                                                                <select class="form-select" name="status">
+                                                                    <option value="Upcoming" {% if drive.status == 'Upcoming' %}selected{% endif %}>Upcoming</option>
+                                                                    <option value="Completed" {% if drive.status == 'Completed' %}selected{% endif %}>Completed</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Eligibility</label>
+                                                            <input type="text" class="form-control" name="eligibility" value="{{ drive.eligibility }}" required>
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label">Drive Details</label>
+                                                            <textarea class="form-control" name="details" rows="3">{{ drive.details }}</textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Close</button>
+                                                        <button type="submit" class="btn btn-primary rounded-pill px-4">Update Drive</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- End Modal -->
+                                {% endfor %}
+                            {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="bi bi-briefcase-fill display-5 d-block mb-2 text-light-emphasis"></i> No placement drives registered.
+                                    </td>
+                                </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

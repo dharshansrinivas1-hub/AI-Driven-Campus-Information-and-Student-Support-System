@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - EduSphere AI{% endblock %}
+{% block page_header %}Admin Panel{% endblock %}
+
+{% block content %}
+<!-- Administrative Stat Cards -->
+<div class="row g-4 mb-4">
+    <!-- Stat 1 -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 rounded-3 dashboard-stat-card bg-primary-subtle text-primary">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <span class="text-uppercase text-primary-emphasis fs-8 fw-semibold d-block mb-1">Total Students</span>
+                    <h3 class="fw-bold font-heading mb-0">{{ students_count }}</h3>
+                </div>
+                <div class="stat-icon-wrapper bg-white text-primary rounded-circle shadow-xs">
+                    <i class="bi bi-people-fill fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Stat 2 -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 rounded-3 dashboard-stat-card bg-success-subtle text-success">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <span class="text-uppercase text-success-emphasis fs-8 fw-semibold d-block mb-1">Documents Indexed</span>
+                    <h3 class="fw-bold font-heading mb-0">{{ docs_count }}</h3>
+                </div>
+                <div class="stat-icon-wrapper bg-white text-success rounded-circle shadow-xs">
+                    <i class="bi bi-file-earmark-text-fill fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 3 -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 rounded-3 dashboard-stat-card bg-warning-subtle text-warning">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <span class="text-uppercase text-warning-emphasis fs-8 fw-semibold d-block mb-1">Active Notices</span>
+                    <h3 class="fw-bold font-heading mb-0">{{ notices_count }}</h3>
+                </div>
+                <div class="stat-icon-wrapper bg-white text-warning rounded-circle shadow-xs">
+                    <i class="bi bi-megaphone-fill fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stat 4 -->
+    <div class="col-sm-6 col-xl-3">
+        <div class="card shadow-sm border-0 rounded-3 dashboard-stat-card bg-info-subtle text-info">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+                <div>
+                    <span class="text-uppercase text-info-emphasis fs-8 fw-semibold d-block mb-1">Chats Answered</span>
+                    <h3 class="fw-bold font-heading mb-0">{{ chats_count }}</h3>
+                </div>
+                <div class="stat-icon-wrapper bg-white text-info rounded-circle shadow-xs">
+                    <i class="bi bi-chat-dots-fill fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Management Quick Tiles -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-transparent border-0 pt-3.5 px-4">
+                <h5 class="fw-bold font-heading mb-0"><i class="bi bi-sliders text-primary me-2"></i> Database Control Panels</h5>
+            </div>
+            <div class="card-body px-4 pb-4">
+                <p class="text-muted small">Access specific directories to manage records, run CRUD statements, upload publications, or add academic drives.</p>
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary w-100 py-3 rounded text-start shadow-xs">
+                            <i class="bi bi-people d-block fs-3 mb-1.5 text-primary"></i>
+                            <span class="fw-semibold">User Accounts</span>
+                            <small class="text-muted d-block fs-8">View & clean student registers</small>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a href="{{ url_for('admin.documents') }}" class="btn btn-outline-success w-100 py-3 rounded text-start shadow-xs">
+                            <i class="bi bi-file-earmark-arrow-up d-block fs-3 mb-1.5 text-success"></i>
+                            <span class="fw-semibold">RAG Document Indexes</span>
+                            <small class="text-muted d-block fs-8">Upload & vectorize PDF files</small>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a href="{{ url_for('admin.notices') }}" class="btn btn-outline-warning w-100 py-3 rounded text-start shadow-xs">
+                            <i class="bi bi-megaphone d-block fs-3 mb-1.5 text-warning"></i>
+                            <span class="fw-semibold">Notice Board CRUD</span>
+                            <small class="text-muted d-block fs-8">Publish academic notices</small>
+                        </a>
+                    </div>
+                    <div class="col-sm-6">
+                        <a href="{{ url_for('admin.faqs') }}" class="btn btn-outline-info w-100 py-3 rounded text-start shadow-xs">
+                            <i class="bi bi-question-circle d-block fs-3 mb-1.5 text-info"></i>
+                            <span class="fw-semibold">Knowledge FAQs</span>
+                            <small class="text-muted d-block fs-8">Add chatbot training FAQs</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Documents Index Logs -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 rounded-3 h-100">
+            <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center pt-3.5 px-4">
+                <h5 class="fw-bold font-heading mb-0"><i class="bi bi-file-text text-primary me-2"></i> Recent Knowledge Uploads</h5>
+                <a href="{{ url_for('admin.documents') }}" class="text-primary small text-decoration-none">Manage Files</a>
+            </div>
+            <div class="card-body px-4 pb-4">
+                {% if recent_docs %}
+                    <div class="list-group list-group-flush">
+                        {% for doc in recent_docs %}
+                            <div class="list-group-item px-0 py-2.5 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-0 fw-semibold text-truncate-1" style="max-width: 250px;">{{ doc.title }}</h6>
+                                    <small class="text-muted">{{ doc.category }} | .{{ doc.file_type }}</small>
+                                </div>
+                                <span class="badge bg-light text-muted border border-light-subtle rounded-pill font-heading">{{ doc.uploaded_at.strftime('%d %b') }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-cloud-slash display-5 d-block mb-2"></i> No documents processed yet.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
