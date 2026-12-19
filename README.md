@@ -380,9 +380,7 @@ Ensure the following software is installed:
 ### Step 1: Clone the Repository
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/AI-Driven-Campus-Information-and-Student-Support-System.git
-
-cd AI-Driven-Campus-Information-and-Student-Support-System
+git clone https://github.com/dharshansrinivas1-hub/AI-Driven-Campus-Information-and-Student-Support-System.git
 ```
 
 ### Step 2: Create a Virtual Environment
